@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SmechVisor</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="app-shell">
+
+  <!-- ── Sidebar ───────────────────────────────────── -->
+  <aside class="sidebar">
+    <div class="sidebar-brand">
+      <img src="logo.svg" alt="SmechVisor logo">
+      <div class="brand-text">
+        <span class="brand-name">SmechVisor</span>
+        <span class="brand-sub">Hypervisor OS</span>
+      </div>
+    </div>
+
+    <nav class="sidebar-nav">
+      <button class="nav-item active" data-view="overview">
+        <svg class="nav-icon" viewBox="0 0 16 16" fill="currentColor">
+          <rect x="1" y="1" width="6" height="6" rx="1"/>
+          <rect x="9" y="1" width="6" height="6" rx="1"/>
+          <rect x="1" y="9" width="6" height="6" rx="1"/>
+          <rect x="9" y="9" width="6" height="6" rx="1"/>
+        </svg>
+        Node Overview
+      </button>
+      <button class="nav-item" data-view="provision">
+        <svg class="nav-icon" viewBox="0 0 16 16" fill="currentColor">
+          <circle cx="8" cy="8" r="7" fill="none" stroke="currentColor" stroke-width="1.5"/>
+          <line x1="8" y1="4" x2="8" y2="12" stroke="currentColor" stroke-width="1.5"/>
+          <line x1="4" y1="8" x2="12" y2="8" stroke="currentColor" stroke-width="1.5"/>
+        </svg>
+        Provision VM
+      </button>
+      <button class="nav-item" data-view="settings">
+        <svg class="nav-icon" viewBox="0 0 16 16" fill="currentColor">
+          <path d="M8 5a3 3 0 1 0 0 6A3 3 0 0 0 8 5zm0 1.5a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3z"/>
+          <path d="M8 0a1 1 0 0 1 1 1v.6a5.5 5.5 0 0 1 1.56.65l.42-.42a1 1 0 1 1 1.41 1.41l-.42.42A5.5 5.5 0 0 1 12.4 5H13a1 1 0 0 1 0 2h-.6a5.5 5.5 0 0 1-.65 1.56l.42.42a1 1 0 1 1-1.41 1.41l-.42-.42A5.5 5.5 0 0 1 9 10.4V11a1 1 0 0 1-2 0v-.6a5.5 5.5 0 0 1-1.56-.65l-.42.42a1 1 0 1 1-1.41-1.41l.42-.42A5.5 5.5 0 0 1 3.6 7H3a1 1 0 0 1 0-2h.6a5.5 5.5 0 0 1 .65-1.56l-.42-.42A1 1 0 1 1 5.24 1.6l.42.42A5.5 5.5 0 0 1 7 1.6V1a1 1 0 0 1 1-1z"/>
+        </svg>
+        HW Settings
+      </button>
+    </nav>
+
+    <div class="sidebar-footer">smechvisord v0.1.0</div>
+  </aside>
+
+  <!-- ── Main ──────────────────────────────────────── -->
+  <div class="main-content">
+
+    <div class="topbar">
+      <span class="topbar-title" id="topbar-title">Node Overview</span>
+      <div class="topbar-status">
+        <span class="status-dot" id="status-dot"></span>
+        <span id="status-label">smechvisord running</span>
+      </div>
+    </div>
+
+    <div class="view-container">
+
+      <!-- ── View: Overview ──────────────────────────── -->
+      <div class="view active" id="view-overview">
+        <div class="section-header">
+          <h2>Node Resource Overview</h2>
+          <p>Live telemetry from the bare-metal host. Refreshes every 5 seconds.</p>
+        </div>
+
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-label">CPU Cores</div>
+            <div class="stat-value" id="stat-cpu">--</div>
+            <div class="stat-sub">logical processors</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">RAM Used</div>
+            <div class="stat-value" id="stat-ram">--</div>
+            <div class="stat-sub" id="stat-ram-sub">of -- GB</div>
+            <div class="bar-track"><div class="bar-fill" id="ram-bar" style="width:0%"></div></div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">KVM</div>
+            <div class="stat-value" id="stat-kvm">--</div>
+            <div class="stat-sub">hardware virtualization</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Uptime</div>
+            <div class="stat-value" id="stat-uptime">--</div>
+            <div class="stat-sub">since last boot</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Running VMs</div>
+            <div class="stat-value" id="stat-vms">--</div>
+            <div class="stat-sub">active instances</div>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <div class="table-header">
+            <span>Active Virtual Machines</span>
+            <button class="btn btn-ghost btn-sm" onclick="refreshVms()">Refresh</button>
+          </div>
+          <table>
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Name</th>
+                <th>CPU</th>
+                <th>RAM</th>
+                <th>Disk</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="vm-table-body">
+              <tr class="empty-row"><td colspan="6">No VMs running.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ── View: Provision ─────────────────────────── -->
+      <div class="view" id="view-provision">
+        <div class="section-header">
+          <h2>Sovereign VM Provisioning</h2>
+          <p>Launches a VM directly via cloud-hypervisor against /dev/kvm. No QEMU. No libvirt.</p>
+        </div>
+
+        <div class="form-card">
+          <div class="form-row">
+            <label>VM Name</label>
+            <input type="text" id="vm-name" placeholder="e.g. smechos-node-01">
+          </div>
+          <div class="form-row">
+            <label>CPU Cores</label>
+            <input type="number" id="vm-cpu" placeholder="4" min="1" max="256">
+            <div class="form-hint">Physical cores to assign to this VM.</div>
+          </div>
+          <div class="form-row">
+            <label>RAM (MB)</label>
+            <input type="number" id="vm-ram" placeholder="4096" min="512">
+            <div class="form-hint">Memory in megabytes. Minimum 512 MB.</div>
+          </div>
+          <div class="form-row">
+            <label>Disk Image Path</label>
+            <input type="text" id="vm-disk" placeholder="/var/lib/smechvisord/vms/disk.img">
+            <div class="form-hint">
+              Absolute path to a raw disk image. Launched with
+              <code>direct=on</code> (io_uring O_DIRECT).
+            </div>
+          </div>
+          <div class="form-actions">
+            <button class="btn btn-primary" onclick="launchVm()">Launch VM</button>
+            <button class="btn btn-outline" onclick="clearProvisionForm()">Clear</button>
+          </div>
+          <pre class="form-output" id="provision-output"></pre>
+        </div>
+      </div>
+
+      <!-- ── View: Settings ──────────────────────────── -->
+      <div class="view" id="view-settings">
+        <div class="section-header">
+          <h2>Hardware Settings</h2>
+          <p>Global SmechVisor hardware configuration. Changes take effect immediately unless noted.</p>
+        </div>
+
+        <!-- IOMMU status -->
+        <div class="settings-section">
+          <h3>IOMMU / Virtualization Status</h3>
+          <div class="iommu-row">
+            <span class="iommu-label">VT-x / AMD-V</span>
+            <span class="iommu-val" id="iommu-vtx">Checking...</span>
+          </div>
+          <div class="iommu-row">
+            <span class="iommu-label">IOMMU Groups (/sys/kernel/iommu_groups)</span>
+            <span class="iommu-val" id="iommu-groups">Checking...</span>
+          </div>
+          <div class="iommu-row">
+            <span class="iommu-label">Kernel Cmdline (intel_iommu / amd_iommu)</span>
+            <span class="iommu-val" id="iommu-cmdline">Checking...</span>
+          </div>
+          <div class="iommu-row">
+            <span class="iommu-label">Overall IOMMU Readiness</span>
+            <span class="iommu-val" id="iommu-overall">Checking...</span>
+          </div>
+        </div>
+
+        <!-- VFIO toggle -->
+        <div class="settings-section">
+          <h3>PCIe Passthrough</h3>
+          <div class="toggle-row">
+            <div class="toggle-info">
+              <strong>Global PCIe Passthrough (VFIO)</strong>
+              <span>
+                Loads <code>vfio-pci</code> and enables IOMMU-backed device
+                passthrough to VMs. Requires IOMMU to be fully active.
+              </span>
+            </div>
+            <label class="toggle-switch">
+              <input type="checkbox" id="vfio-toggle" onchange="handleVfioToggle(this)">
+              <span class="toggle-track"></span>
+            </label>
+          </div>
+        </div>
+
+      </div>
+
+    </div><!-- /view-container -->
+  </div><!-- /main-content -->
+</div><!-- /app-shell -->
+
+<!-- ── IOMMU Warning Modal ──────────────────────── -->
+<div class="modal-backdrop" id="modal-backdrop">
+  <div class="modal">
+    <div class="modal-icon">
+      <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+        <path d="M10 2L18 17H2L10 2z" stroke="#f59e0b" stroke-width="1.5" stroke-linejoin="round"/>
+        <line x1="10" y1="8" x2="10" y2="12" stroke="#f59e0b" stroke-width="1.5" stroke-linecap="round"/>
+        <circle cx="10" cy="14.5" r="0.75" fill="#f59e0b"/>
+      </svg>
+      <h3>IOMMU Not Active</h3>
+    </div>
+    <p>
+      Global PCIe Passthrough (VFIO) requires IOMMU to be enabled at the
+      kernel level. One or more of the following conditions is not met:
+    </p>
+    <p id="modal-detail" style="color: var(--amber); font-size: 11px;"></p>
+    <p>
+      Add <code>intel_iommu=on</code> or <code>amd_iommu=on</code> to your
+      kernel command line (e.g. in GRUB) and reboot. Alternatively, restart
+      directly into UEFI firmware settings now.
+    </p>
+    <div class="modal-actions">
+      <button class="btn btn-danger" onclick="rebootToUefi()">
+        Restart to UEFI Firmware Now
+      </button>
+      <button class="btn btn-outline" onclick="closeModal()">
+        Cancel &amp; Restart Later
+      </button>
+    </div>
+  </div>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>

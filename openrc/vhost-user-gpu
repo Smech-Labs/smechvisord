@@ -1,0 +1,26 @@
+#!/sbin/openrc-run
+# vhost-user-gpu rendering daemon for SmechVisor VMs
+
+name="vhost-user-gpu"
+description="vhost-user-gpu VirtIO GPU rendering daemon (VirtIO ID 16)"
+command="/usr/sbin/vhost-user-gpu"
+command_args="--socket /run/smechvisord/vhost-user-gpu.sock"
+command_background=true
+pidfile="/run/smechvisord/vhost-user-gpu.pid"
+output_log="/var/log/smechvisord/vhost-user-gpu.log"
+error_log="/var/log/smechvisord/vhost-user-gpu.err"
+
+depend() {
+    need localmount
+    before smechvisord
+}
+
+start_pre() {
+    checkpath --directory --owner root:root --mode 0750 /run/smechvisord
+    checkpath --directory --owner root:root --mode 0750 /var/log/smechvisord
+    rm -f /run/smechvisord/vhost-user-gpu.sock
+}
+
+stop_post() {
+    rm -f /run/smechvisord/vhost-user-gpu.sock
+}

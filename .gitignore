@@ -1,0 +1,5 @@
+daemon/target/
+*.lock~
+__pycache__/
+*.pyc
+.env

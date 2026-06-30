@@ -1,0 +1,29 @@
+#!/sbin/openrc-run
+# SmechVisor control plane daemon
+
+name="smechvisord"
+description="SmechVisor hypervisor control plane"
+command="/usr/sbin/smechvisord"
+command_background=true
+pidfile="/run/smechvisord/smechvisord.pid"
+output_log="/var/log/smechvisord/daemon.log"
+error_log="/var/log/smechvisord/daemon.err"
+
+depend() {
+    need net
+    need localmount
+    after modules
+}
+
+start_pre() {
+    checkpath --directory --owner root:root --mode 0750 /run/smechvisord
+    checkpath --directory --owner root:root --mode 0750 /var/log/smechvisord
+
+    if [ ! -e /dev/kvm ]; then
+        ewarn "/dev/kvm not found -- KVM may be unavailable"
+    fi
+}
+
+stop_post() {
+    rm -f /run/smechvisord/*.sock
+}
